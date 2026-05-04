@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image Caption Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-shell">
+        <div class="hero-copy">
+          <p class="eyebrow">Flickr8K Full Model</p>
+          <h1>Image Caption Generator</h1>
+          <p class="subcopy">Upload an image, run your trained CNN-LSTM captioning model, and compare greedy decoding with improved beam search.</p>
+        </div>
+
+        {% if metrics %}
+        <div class="metric-row">
+          <div class="metric-tile">
+            <span class="metric-label">Beam BLEU-1</span>
+            <strong>{{ '%.4f'|format(metrics.beam_bleu_1) }}</strong>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">Beam BLEU-4</span>
+            <strong>{{ '%.4f'|format(metrics.beam_bleu_4) }}</strong>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">Greedy BLEU-1</span>
+            <strong>{{ '%.4f'|format(metrics.greedy_bleu_1) }}</strong>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">Images Evaluated</span>
+            <strong>{{ metrics.evaluated_images }}</strong>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="workspace-shell">
+        <form id="caption-form" class="uploader" method="post" enctype="multipart/form-data">
+          <label id="dropzone" class="dropzone" for="image">
+            <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,.bmp" required>
+            <span class="dropzone-title">Drop an image here or click to browse</span>
+            <span id="selected-file" class="dropzone-subtitle">JPG, PNG, WEBP, or BMP up to 10 MB</span>
+            <span class="dropzone-hint">Drag and drop is enabled on desktop and mobile browsers still get a clean tap-to-upload flow.</span>
+          </label>
+          <button id="submit-button" type="submit">
+            <span class="button-label">Generate Caption</span>
+            <span class="button-spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        {% if error %}
+        <div class="message error">{{ error }}</div>
+        {% endif %}
+
+        <div class="results">
+          <div class="preview-panel">
+            {% if image_url %}
+            <div class="preview-head">
+              <span class="panel-label">Uploaded Image</span>
+              <span class="filename">{{ filename }}</span>
+            </div>
+            <img src="{{ image_url }}" alt="Uploaded preview">
+            {% else %}
+            <div class="empty-state">
+              <strong>Ready for a new caption</strong>
+              <span>Upload any image to see the model's prediction here.</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="caption-panel">
+            <div class="caption-card primary">
+              <div class="caption-head">
+                <h2>Greedy Caption</h2>
+                <button class="copy-button" type="button" data-copy="{{ greedy.caption if greedy else '' }}">Copy</button>
+              </div>
+              {% if greedy %}
+              <div class="confidence-row">
+                <span class="confidence-label">Estimated confidence</span>
+                <strong class="confidence-pill">{{ greedy.confidence_label }}</strong>
+              </div>
+              {% endif %}
+              <p>{{ greedy.caption if greedy else "No caption generated yet." }}</p>
+            </div>
+            <div class="caption-card secondary">
+              <div class="caption-head">
+                <h2>Beam Search Caption</h2>
+                <button class="copy-button" type="button" data-copy="{{ beam.caption if beam else '' }}">Copy</button>
+              </div>
+              {% if beam %}
+              <div class="confidence-row">
+                <span class="confidence-label">Estimated confidence</span>
+                <strong class="confidence-pill">{{ beam.confidence_label }}</strong>
+              </div>
+              {% endif %}
+              <p>{{ beam.caption if beam else "No caption generated yet." }}</p>
+            </div>
+            <div class="caption-note">
+              <span>Beam search now uses stronger repetition penalties, a width of 5, length normalization, and repeat blocking to improve sentence quality.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="history-band">
+      <div class="gallery-shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow dark">Recent Predictions</p>
+            <h2>Saved Upload History</h2>
+          </div>
+          <p class="section-note">Your latest uploaded images stay here so the page feels more like a working product.</p>
+        </div>
+
+        {% if history %}
+        <div class="history-grid">
+          {% for item in history %}
+          <article class="history-card">
+            <img src="{{ item.image_url }}" alt="{{ item.original_filename }}">
+            <div class="history-copy">
+              <div class="history-head">
+                <p class="gallery-id">{{ item.original_filename }}</p>
+                <span class="history-time">{{ item.timestamp }}</span>
+              </div>
+              <div class="history-block">
+                <div class="history-label-row">
+                  <span class="gallery-label">Greedy</span>
+                  <strong class="confidence-pill small">{{ item.greedy.confidence_label }}</strong>
+                </div>
+                <p>{{ item.greedy.caption }}</p>
+              </div>
+              <div class="history-block">
+                <div class="history-label-row">
+                  <span class="gallery-label">Beam</span>
+                  <strong class="confidence-pill small">{{ item.beam.confidence_label }}</strong>
+                </div>
+                <p>{{ item.beam.caption }}</p>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="history-empty">
+          <strong>No upload history yet</strong>
+          <span>Your recent predictions will appear here after you generate a caption.</span>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="gallery-band">
+      <div class="gallery-shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow dark">Sample Outputs</p>
+            <h2>Gallery From Saved Evaluation Results</h2>
+          </div>
+          {% if metrics %}
+          <p class="section-note">Showing saved examples from `evaluation_full.json`.</p>
+          {% endif %}
+        </div>
+
+        <div class="gallery-grid">
+          {% for sample in samples %}
+          <article class="gallery-card">
+            <img src="{{ sample.image_url }}" alt="{{ sample.image_id }}">
+            <div class="gallery-copy">
+              <p class="gallery-id">{{ sample.image_id }}</p>
+              <div class="gallery-block">
+                <span class="gallery-label">References</span>
+                <ul class="reference-list">
+                  {% for ref in sample.references[:2] %}
+                  <li>{{ ref }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              <div class="gallery-block">
+                <span class="gallery-label">Greedy</span>
+                <p>{{ sample.greedy }}</p>
+              </div>
+              <div class="gallery-block">
+                <span class="gallery-label">Beam</span>
+                <p>{{ sample.beam }}</p>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const imageInput = document.getElementById("image");
+    const dropzone = document.getElementById("dropzone");
+    const selectedFile = document.getElementById("selected-file");
+    const form = document.getElementById("caption-form");
+    const submitButton = document.getElementById("submit-button");
+
+    const updateSelectedFile = () => {
+      if (imageInput?.files?.length > 0) {
+        selectedFile.textContent = imageInput.files[0].name;
+      }
+    };
+
+    imageInput?.addEventListener("change", updateSelectedFile);
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+      dropzone?.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropzone.classList.add("drag-active");
+      });
+    });
+
+    ["dragleave", "dragend", "drop"].forEach((eventName) => {
+      dropzone?.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropzone.classList.remove("drag-active");
+      });
+    });
+
+    dropzone?.addEventListener("drop", (event) => {
+      const files = event.dataTransfer?.files;
+      if (!files || files.length === 0) return;
+      imageInput.files = files;
+      updateSelectedFile();
+    });
+
+    form?.addEventListener("submit", () => {
+      submitButton.classList.add("loading");
+      submitButton.disabled = true;
+    });
+
+    document.querySelectorAll(".copy-button").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const text = button.dataset.copy || "";
+        if (!text.trim()) return;
+        await navigator.clipboard.writeText(text);
+        const original = button.textContent;
+        button.textContent = "Copied";
+        setTimeout(() => {
+          button.textContent = original;
+        }, 1200);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+artifacts/*.keras
+artifacts/*.pkl
+artifacts/*.png
+artifacts/.matplotlib/
+uploads/

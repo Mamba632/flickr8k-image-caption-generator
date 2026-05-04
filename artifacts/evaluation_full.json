@@ -1,0 +1,69 @@
+{
+  "evaluated_images": 810,
+  "greedy_bleu_1": 0.6100493608404,
+  "greedy_bleu_4": 0.1751933285385658,
+  "beam_bleu_1": 0.6452171439111161,
+  "beam_bleu_4": 0.20621334522139362,
+  "samples": [
+    {
+      "image_id": "1019604187_d087bf9a5f.jpg",
+      "references": [
+        "a dog prepares to catch a thrown object in a field with nearby cars",
+        "a white dog is about to catch a yellow ball in its mouth",
+        "a white dog is about to catch a yellow dog toy",
+        "a white dog is ready to catch a yellow ball flying through the air",
+        "a white dog running after a yellow ball"
+      ],
+      "greedy": "a white dog is catching a tennis ball in the grass",
+      "beam": "a white dog is catching a tennis ball in the grass"
+    },
+    {
+      "image_id": "1022454428_b6b660a67b.jpg",
+      "references": [
+        "a couple and an infant being held by the male sitting next to a pond with a near by stroller",
+        "a couple sit on the grass with a baby and stroller",
+        "a couple with their newborn baby sitting under a tree facing a lake",
+        "a man and woman care for an infant along the side of a body of water",
+        "couple with a baby sit outdoors next to their stroller"
+      ],
+      "greedy": "a woman in a red shirt and woman is standing in the background",
+      "beam": "a woman in a red shirt is standing in the background"
+    },
+    {
+      "image_id": "1028205764_7e8df9a2ea.jpg",
+      "references": [
+        "a man and a baby are in a yellow kayak on water",
+        "a man and a little boy in blue life jackets are rowing a yellow canoe",
+        "a man and child kayak through gentle waters",
+        "a man and young boy ride in a yellow kayak",
+        "man and child in yellow kayak"
+      ],
+      "greedy": "a man in a yellow kayak is rowing a boat",
+      "beam": "a man in a yellow kayak on the water"
+    },
+    {
+      "image_id": "103195344_5d2dc613a3.jpg",
+      "references": [
+        "a man in black is sitting next to a modern art structure in front of a glass building",
+        "a man sits and reads a newspaper by a sculpture outside of an office building",
+        "a man sits near a large statue",
+        "a man sitting in front of a metal sculpture in front of a building",
+        "the man with the backpack is sitting in a buildings courtyard in front of an art sculpture reading"
+      ],
+      "greedy": "a group of people are sitting on a large park",
+      "beam": "a group of people are sitting on a park"
+    },
+    {
+      "image_id": "1042590306_95dea0916c.jpg",
+      "references": [
+        "a man and woman pose for the camera while another man looks on",
+        "a man is holding the hand of a woman up to his mouth in front of some buildings while another man looks on",
+        "a multiracial couple posing for a picture",
+        "asian man and blond woman holding hands outdoors man in background watches",
+        "guy in blue shirt biting hand of girl in black striped jacket while another guy watches"
+      ],
+      "greedy": "a woman in a red shirt and a woman and woman are holding her arms",
+      "beam": "a woman in a red shirt and a woman holding her arms on the camera"
+    }
+  ]
+}

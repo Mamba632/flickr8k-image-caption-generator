@@ -1,0 +1,5 @@
+{
+  "status": "not_captured_from_previous_run",
+  "reason": "The current full model was trained before automatic history saving was added.",
+  "next_step": "Run full training again with the updated script to overwrite this file with real epoch-by-epoch history."
+}

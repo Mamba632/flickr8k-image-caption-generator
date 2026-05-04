@@ -1,0 +1,29 @@
+[
+  {
+    "original_filename": "1000268201_693b08cb0e.jpg",
+    "stored_name": "fc32fd8d8d2962a3_1000268201_693b08cb0e.jpg",
+    "timestamp": "01 May 2026, 10:36 AM",
+    "greedy_caption": "a young boy is sitting on a table in front of a table",
+    "greedy_confidence": 0.34110236454468507,
+    "beam_caption": "a young boy sitting in front of a house",
+    "beam_confidence": 0.3093796831507843
+  },
+  {
+    "original_filename": "106490881_5a2dd9b7bd.jpg",
+    "stored_name": "e85c8270be3d32ec_106490881_5a2dd9b7bd.jpg",
+    "timestamp": "24 Apr 2026, 10:22 PM",
+    "greedy_caption": "a boy in a blue shirt and blue shorts is swimming",
+    "greedy_confidence": 0.34466688470406964,
+    "beam_caption": "a young boy in blue shorts is swimming",
+    "beam_confidence": 0.308292744159211
+  },
+  {
+    "original_filename": "1000268201_693b08cb0e.jpg",
+    "stored_name": "67654a6be0061c2c_1000268201_693b08cb0e.jpg",
+    "timestamp": "24 Apr 2026, 01:04 PM",
+    "greedy_caption": "a young boy is sitting on a table in front of a table",
+    "greedy_confidence": 0.34110236454468507,
+    "beam_caption": "a young boy sitting in front of a house",
+    "beam_confidence": 0.3093796831507843
+  }
+]
